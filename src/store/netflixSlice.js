@@ -26,6 +26,22 @@ export const fetchMoviesFromFirestore = createAsyncThunk(
   }
 );
 
+// Fetch TV shows from Firestore `tv` collection
+export const fetchTvFromFirestore = createAsyncThunk(
+  "netflix/fetchTvFromFirestore",
+  async () => {
+    try {
+      const col = collection(db, "tv");
+      const snapshot = await getDocs(col);
+      const shows = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      return shows;
+    } catch (err) {
+      console.error("fetchTvFromFirestore error:", err.message);
+      return [];
+    }
+  }
+);
+
 // 🔹 Slice
 const netflixSlice = createSlice({
   name: "netflix",
@@ -54,6 +70,14 @@ const netflixSlice = createSlice({
       .addCase(fetchMoviesFromFirestore.fulfilled, (state, action) => {
         state.loading = false;
         state.movies = action.payload;
+      })
+      .addCase(fetchTvFromFirestore.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(fetchTvFromFirestore.fulfilled, (state, action) => {
+        state.loading = false;
+        state.tv = action.payload;
       })
       .addCase(fetchMoviesFromFirestore.rejected, (state, action) => {
         state.loading = false;

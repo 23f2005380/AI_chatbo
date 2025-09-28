@@ -1,6 +1,38 @@
 import React, { useState, useRef } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { addToListAsync, removeFromListAsync } from "../store/myListSlice";
 import styled from "styled-components";
-import video from "../assets/video.mp4";
+import localPoster from "../assets/home.jpg";
+
+// Floating like button for non-hovered card view
+function FloatingLike({ movie }) {
+  const dispatch = useDispatch();
+  const myList = useSelector((s) => s.myList || []);
+  const inList = myList.some((m) => m.id === movie.id);
+  return (
+    <button
+      className={`floating-like ${inList ? 'in-list' : ''}`}
+      onClick={() => {
+        if (inList) dispatch(removeFromListAsync(movie.id));
+        else dispatch(addToListAsync(movie));
+        try { window.dispatchEvent(new CustomEvent('myListLocal', { detail: { action: inList ? 'removed' : 'added', name: movie.name } })); } catch (e) {}
+      }}
+      aria-label={inList ? 'Remove from My List' : 'Add to My List'}
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (inList) dispatch(removeFromListAsync(movie.id));
+          else dispatch(addToListAsync(movie));
+          try { window.dispatchEvent(new CustomEvent('myListLocal', { detail: { action: inList ? 'removed' : 'added', name: movie.name } })); } catch (err) {}
+        }
+      }}
+    >
+      {inList ? '✓' : '＋'}
+    </button>
+  );
+}
+// Use per-movie videoUrl when available; fall back to an external sample video
 
 function CardSlider({ title, data }) {
   const [hoveredMovie, setHoveredMovie] = useState(null);
@@ -62,9 +94,9 @@ function CardSlider({ title, data }) {
                 >
                   {hoveredMovie?.id === movie.id && isHovered ? (
                     <div className="video-container">
-                      {/* You can replace this with actual video/trailer */}
+                      {/* Use per-movie clip when available, otherwise an external sample */}
                       <video
-                        src={video}
+                        src={movie.videoUrl || "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"}
                         autoPlay
                         muted
                         loop
@@ -81,18 +113,22 @@ function CardSlider({ title, data }) {
                             ▶ Play
                           </button>
                           <button className="info-btn">ℹ More Info</button>
-                          <button className="like-btn">👍</button>
+                          {/* LikeButtonSmall removed to avoid duplicate add/remove controls; use floating button instead */}
                         </div>
                       </div>
                     </div>
                   ) : (
                     <>
-                      <img
-                        src={`https://image.tmdb.org/t/p/w500${movie.poster}`}
-                        alt={movie.name}
-                        loading="lazy"
-                      />
+                      <div className="thumb" tabIndex={0} role="button" onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') handlePlay(movie); }} onClick={() => handlePlay(movie)}>
+                        <img
+                          src={movie.poster ? (movie.poster.startsWith('http') ? movie.poster : `https://image.tmdb.org/t/p/w500${movie.poster}`) : localPoster}
+                          alt={movie.name}
+                          loading="lazy"
+                          onError={(e) => { e.currentTarget.onerror = null; e.currentTarget.src = localPoster; }}
+                        />
+                      </div>
                       <p>{movie.name}</p>
+                      <FloatingLike movie={movie} />
                     </>
                   )}
                 </div>
@@ -112,7 +148,7 @@ function CardSlider({ title, data }) {
               ✕
             </button>
             <video
-              src={video}
+              src={currentVideo.videoUrl || "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4"}
               autoPlay
               controls
               className="fullscreen-video"
@@ -153,8 +189,8 @@ const Container = styled.div`
       transform: translateX(0px);
       transition: all 0.3s ease-in-out;
 
-      .card {
-        width: 150px;
+  .card {
+  width: 150px;
         position: relative;
         cursor: pointer;
         transition: all 0.3s ease-in-out;
@@ -173,10 +209,20 @@ const Container = styled.div`
           overflow: hidden;
         }
 
+        .thumb {
+          width: 100%;
+          height: 225px; /* fixed height so layout doesn't jump */
+          overflow: hidden;
+          border-radius: 8px;
+        }
+
         img {
           width: 100%;
+          height: 100%;
+          object-fit: cover;
           border-radius: 8px;
           transition: all 0.3s ease-in-out;
+          display: block;
         }
 
         p {
@@ -265,6 +311,26 @@ const Container = styled.div`
                     border-color: white;
                   }
                 }
+                .floating-like {
+                  position: absolute;
+                  bottom: 8px;
+                  left: 8px;
+                  background: rgba(0,0,0,0.6);
+                  color: white;
+                  border: 1px solid rgba(255,255,255,0.08);
+                  width: 30px;
+                  height: 30px;
+                  border-radius: 50%;
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  z-index: 500;
+                  opacity: 0;
+                  transform: translateY(6px) scale(0.96);
+                  transition: opacity 140ms ease, transform 140ms ease;
+                  pointer-events: none;
+                }
+                .card:hover .floating-like, .card:focus-within .floating-like, .card.hovered .floating-like { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
               }
             }
           }

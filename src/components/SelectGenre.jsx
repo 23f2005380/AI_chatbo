@@ -22,12 +22,12 @@ function SelectGenre({ genres = [], type }) {
     // Filter client-side from already-loaded movies (Firestore)
     const selectedGenre = genreList.find((g) => String(g.id) === String(id))?.name;
     if (!selectedGenre) {
-      window.alert('Genre not found');
+  console.warn('Genre not found');
       return;
     }
     const filtered = (Array.isArray(allMovies) ? allMovies : []).filter((m) => (m.genres || []).includes(selectedGenre));
     if (!filtered || filtered.length === 0) {
-      window.alert(`No movies found for genre "${selectedGenre}"`);
+  console.info(`No movies found for genre "${selectedGenre}"`);
       return; // keep previous list
     }
     dispatch(setMovies(filtered));

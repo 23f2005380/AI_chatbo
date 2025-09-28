@@ -28,9 +28,10 @@ function Signup() {
     try {
       const { email, password } = formValues;
       await createUserWithEmailAndPassword(firebaseAuth, email, password);
-      console.log("User signed up successfully!");
+  // signup succeeded
     } catch (err) {
-      console.log("Firebase error:", err.message);
+      // log error for debugging
+      console.error("Signup error:", err.message);
     }
   };
    useEffect(() => {

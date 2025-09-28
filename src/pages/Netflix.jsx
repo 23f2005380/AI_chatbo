@@ -1,5 +1,4 @@
-import React , {useState} from "react";
-import Navbar from "../components/Navbar";
+import React from "react";
 import backgroundImage from "../assets/home.jpg";
 import logo from "../assets/logo.png";
 import { FaPlay } from "react-icons/fa";
@@ -15,7 +14,7 @@ import Loading from "../components/Loading";
 import ErrorMessage from "../components/ErrorMessage";
 import SeedFirebase from "../components/SeedFirebase";
 export default function Netflix() {
-  const [isScrolled, setIsScrolled] = useState(false);
+  // Navbar is now global and manages its own scroll state
   const navigate = useNavigate();
   // genres are available via global state if needed
   const dispatch = useDispatch();
@@ -35,23 +34,16 @@ export default function Netflix() {
   }, [dispatch]);
 
   // Handle scroll state with proper event listener
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.pageYOffset !== 0);
-    window.addEventListener("scroll", handleScroll);
-    // set initial value
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  // Navbar now manages scroll state globally; no local scroll handling required here
 
-  console.log(movies);
+  // movies available in state
 
   return (
   <Container>
-  <SeedFirebase />
+  {/* Dev seeder removed for clarity; use src/components/SeedFirebase.jsx locally if needed */}
   {loading && <Loading />}
   {error && <ErrorMessage message={error} />}
     <div>
-      <Navbar isScrolled = {isScrolled}/>
       <div className="hero">
         <img src={backgroundImage} alt="background" className="background-image" />
         <div className="container">
@@ -70,6 +62,7 @@ export default function Netflix() {
     </div>
     </div>
     <Slider movies = {movies}/>
+    <SeedFirebase />
     </Container>
   );
 }

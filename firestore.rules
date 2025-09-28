@@ -12,10 +12,23 @@ service cloud.firestore {
         && request.auth.token.admin == true;
     }
 
-    // Per-user data (myList) — user can read/write their own document only
+    // TV collection — same policy as movies
+    match /tv/{tvId} {
+      allow get, list: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.admin == true;
+    }
+
+    // Per-user data (users/{userId}) — users can read/write only their own document
+    // Documents here are expected to be small profile objects with a `myList` array.
     match /users/{userId} {
-      allow get, list: if request.auth != null && request.auth.uid == userId;
-      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow get: if request.auth != null && request.auth.uid == userId;
+      // listing all users is not allowed
+      allow list: if false;
+      // Create is allowed only when the authenticated uid matches the document id
+      allow create: if request.auth != null && request.auth.uid == userId;
+      // Updates/deletes allowed only to document owner. Prevent other users from modifying someone else's myList.
+      allow update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
     // Deny everything else by default

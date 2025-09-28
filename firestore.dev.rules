@@ -8,10 +8,18 @@ service cloud.firestore {
       allow create, update, delete: if request.auth != null;
     }
 
-    // Per-user data (myList)
+    // TV collection (dev) — same relaxed policy to allow seeding
+    match /tv/{tvId} {
+      allow get, list: if true;
+      allow create, update, delete: if request.auth != null;
+    }
+
+    // Per-user data (users/{userId}) — user can only access their own document
     match /users/{userId} {
-      allow get, list: if request.auth != null && request.auth.uid == userId;
-      allow create, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow get: if request.auth != null && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if request.auth != null && request.auth.uid == userId;
+      allow update, delete: if request.auth != null && request.auth.uid == userId;
     }
 
     match /{document=**} {

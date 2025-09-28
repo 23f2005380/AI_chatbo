@@ -1,22 +1,27 @@
 import React from "react";
 import styled from "styled-components";
 import {BsArrowLeft} from "react-icons/bs";
-import video from "../assets/video.mp4";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 
 function Player(){
-const navigate = useNavigate();
-return(
-    <Container>
-        <div className = "player">
-            <div className = "back">
-                <BsArrowLeft onClick={() => navigate(-1)} />
-                    </div>
-                    <video src={video} autoPlay loop controls muted></video>
-                    </div>
-    </Container>
-);
+    const navigate = useNavigate();
+    const { state } = useLocation();
+    const movie = state?.movie || {};
+    // Prefer movie-provided video URL, otherwise fall back to a small external sample
+    const src = movie.videoUrl || "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4";
+
+    return (
+        <Container>
+            <div className="player">
+                <div className="back">
+                    <BsArrowLeft onClick={() => navigate(-1)} />
+                </div>
+                <video src={src} autoPlay loop controls muted />
+            </div>
+        </Container>
+    );
 }
+
 export default Player;
 const Container = styled.div`
 .player {

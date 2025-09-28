@@ -7,12 +7,15 @@ import Player from "./pages/Player";
 import TV from "./pages/TV";
 import Movies from "./pages/Movies";
 import MyList from "./pages/MyList";
+import Navbar from "./components/Navbar";
 
 
 function App() {
   return (
     <BrowserRouter>
-      <Routes>
+      <Navbar />
+      <main style={{ paddingTop: '6.5rem' }}>
+        <Routes>
         <Route path="/login" element={<Login/>} />
         <Route path="/signup" element={<Signup/>} />
         <Route path="/" element={<Netflix/>} />
@@ -20,7 +23,8 @@ function App() {
         <Route path="/tv" element={<TV />} />       
         <Route path="/movies" element={<Movies />} />
         <Route path="/mylist" element={<MyList />} />
-      </Routes>
+        </Routes>
+      </main>
     </BrowserRouter>
   );
 }

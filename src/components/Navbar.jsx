@@ -6,7 +6,7 @@ import { FaSearch, FaPowerOff } from "react-icons/fa";
 import { firebaseAuth } from "../utils/firebase-config";
 import { signOut, onAuthStateChanged } from "firebase/auth";
 
-function Navbar({ isScrolled }) {
+function Navbar() {
   const links = [
     { name: "Home", link: "/" },
     { name: "TV Shows", link: "/tv" },
@@ -18,11 +18,17 @@ function Navbar({ isScrolled }) {
   const [showSearch, setShowSearch] = React.useState(false);
   const [inputHover, setInputHover] = React.useState(false);
   const [toast, setToast] = React.useState(null);
+  const [isScrolled, setIsScrolled] = React.useState(false);
 
   React.useEffect(() => {
     onAuthStateChanged(firebaseAuth, (currentUser) => {
       if (!currentUser) navigate("/login");
     });
+    // manage scroll state internally so App doesn't need to pass it
+    const handleScroll = () => setIsScrolled(window.pageYOffset !== 0);
+    window.addEventListener("scroll", handleScroll);
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
   }, [navigate]);
 
   // listen for myList sync notifications from the store subscriber
